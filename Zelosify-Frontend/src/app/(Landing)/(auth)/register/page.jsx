@@ -1,5 +1,6 @@
-import Register from "@/pages/LandingPage/auth/RegisterPage";
+import { redirect } from "next/navigation";
 
 export default function page() {
-  return <Register />;
+  redirect("/login");
+  return null;
 }

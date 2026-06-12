@@ -141,10 +141,18 @@ export class AwsStorageService extends StorageService {
         region: process.env.S3_AWS_REGION,
       });
 
+      let contentType = "application/pdf";
+      const lowerKey = key.toLowerCase();
+      if (lowerKey.endsWith(".pptx")) {
+        contentType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+      } else if (lowerKey.endsWith(".ppt")) {
+        contentType = "application/vnd.ms-powerpoint";
+      }
+
       const command = new PutObjectCommand({
         Bucket: this.bucket,
         Key: key,
-        ContentType: "application/pdf",
+        ContentType: contentType,
       });
 
       const url = await getSignedUrl(this.s3Client, command, {
@@ -152,7 +160,7 @@ export class AwsStorageService extends StorageService {
         signableHeaders: new Set(["host"]),
       });
 
-      console.log("[AWS S3] Generated upload URL successfully");
+      console.log("[AWS S3] Generated upload URL successfully with Content-Type:", contentType);
       return url;
     } catch (error) {
       console.error("[AWS S3] Error generating upload URL:", error);

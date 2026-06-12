@@ -1,11 +1,11 @@
 "use client";
 import { memo, useEffect, useState, useRef } from "react";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Search, Sun, Menu } from "lucide-react";
 import UserProfile from "./UserProfile";
 import Notification from "./Notification";
 import { useTheme } from "next-themes";
 
-const Header = memo(({ isSidebarOpen }) => {
+const Header = memo(({ isSidebarOpen, toggleSidebar }) => {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [showNotifications, setShowNotifications] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -53,10 +53,19 @@ const Header = memo(({ isSidebarOpen }) => {
   return (
     <header
       className={`${
-        isSidebarOpen ? "pl-[12rem]" : "pl-[5rem]"
-      } h-16 flex items-center justify-between sticky top-0 z-40 bg-background border-b border-border`}
+        isSidebarOpen ? "lg:pl-[12rem]" : "lg:pl-[5rem]"
+      } pl-4 pr-6 h-16 flex items-center justify-between sticky top-0 z-40 bg-background border-b border-border`}
     >
-      <div className="flex items-center justify-end px-6 w-full">
+      {/* Mobile Sidebar Toggle Button */}
+      <button
+        onClick={toggleSidebar}
+        className="lg:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors"
+        aria-label="Toggle Sidebar"
+      >
+        <Menu className="h-6 w-6" />
+      </button>
+
+      <div className="flex items-center justify-end w-full lg:w-auto ml-auto">
         {/* <div className="flex items-center gap-4 flex-1">
           <div className="hidden md:flex items-center max-w-md flex-1">
             <div className="relative w-full">

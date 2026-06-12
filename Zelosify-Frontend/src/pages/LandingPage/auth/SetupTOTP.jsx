@@ -74,8 +74,8 @@ export default function SetupTOTP() {
       if (err.response?.status === 401) {
         setError("Invalid verification code. Please try again.");
       } else if (err.response?.status === 400) {
-        setError("Registration session expired. Please register again.");
-        setTimeout(() => router.push("/register"), 3000);
+        setError("Registration session expired. Please login again.");
+        setTimeout(() => router.push("/login"), 3000);
       } else if (err.response?.status === 500) {
         setError(
           "Backend server error. This is likely due to a configuration issue in the verifyInitialTOTP function. Please contact the administrator with this error message."
@@ -113,10 +113,10 @@ export default function SetupTOTP() {
         >
           <p>{error}</p>
           <button
-            onClick={() => router.push("/register")}
+            onClick={() => router.push("/login")}
             className="mt-3 text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 underline"
           >
-            Back to Registration
+            Back to Login
           </button>
         </motion.div>
       ) : (

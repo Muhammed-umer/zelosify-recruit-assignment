@@ -74,8 +74,12 @@ export function middleware(request) {
         );
 
       case "IT_VENDOR":
-        console.log(`Redirecting IT_VENDOR to /vendor/payments`);
-        return NextResponse.redirect(new URL("/vendor/payments", request.url));
+        console.log(`Redirecting IT_VENDOR to /vendor/openings`);
+        return NextResponse.redirect(new URL("/vendor/openings", request.url));
+
+      case "HIRING_MANAGER":
+        console.log(`Redirecting HIRING_MANAGER to /hiring-manager/openings`);
+        return NextResponse.redirect(new URL("/hiring-manager/openings", request.url));
 
       default:
         // Fallback for unknown roles or missing role - redirect to base user page
@@ -89,6 +93,40 @@ export function middleware(request) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
+  // Role-based route guard for protected paths
+  if (!isPublicPath && isAuthenticated && userRole) {
+    const isHiringManagerPath = path.startsWith("/hiring-manager");
+    const isVendorPath = path.startsWith("/vendor");
+    const isBusinessUserPath = path.startsWith("/business-user");
+    const isVendorManagerPath = path.startsWith("/user");
+
+    const getRoleDefaultPath = (role) => {
+      switch (role) {
+        case "VENDOR_MANAGER":
+          return "/user";
+        case "BUSINESS_USER":
+          return "/business-user/digital-initiative";
+        case "IT_VENDOR":
+          return "/vendor/openings";
+        case "HIRING_MANAGER":
+          return "/hiring-manager/openings";
+        default:
+          return "/login";
+      }
+    };
+
+    if (
+      (isHiringManagerPath && userRole !== "HIRING_MANAGER") ||
+      (isVendorPath && userRole !== "IT_VENDOR") ||
+      (isBusinessUserPath && userRole !== "BUSINESS_USER") ||
+      (isVendorManagerPath && userRole !== "VENDOR_MANAGER")
+    ) {
+      console.log(`[Middleware] Unauthorized role ${userRole} attempted to access path ${path}. Redirecting to default path.`);
+      const defaultPath = getRoleDefaultPath(userRole);
+      return NextResponse.redirect(new URL(defaultPath, request.url));
+    }
+  }
+
   return response;
 }
 
@@ -98,6 +136,7 @@ export const config = {
     // Protected routes
     "/user/:path*",
     "/vendor/:path*",
+    "/hiring-manager/:path*",
     "/business-user/:path*",
 
     // Public paths for redirect logic
